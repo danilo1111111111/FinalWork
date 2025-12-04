@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sine LSTM Playground</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.12.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Sine Wave LSTM Playground</h1>
+    <p>Train a single-layer LSTM in your browser to predict the next point of noisy sine sequences.</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div class="col">
+        <h3>Dataset</h3>
+        <label>Samples: <input id="samples" type="number" value="2000" min="1"></label>
+        <label>Sequence length (n): <input id="seqLength" type="number" value="50" min="3"></label>
+        <label>Noise std: <input id="noise" type="number" value="0.05" step="0.001" min="0"></label>
+        <label>Seed (optional): <input id="seed" type="text" placeholder="leave blank for random"></label>
+        <label>Amplitude range: <input id="ampMin" type="number" value="0.5" step="0.01"> - <input id="ampMax" type="number" value="1.5" step="0.01"></label>
+        <label>Frequency range (cycles/unit): <input id="freqMin" type="number" value="0.5" step="0.01"> - <input id="freqMax" type="number" value="3" step="0.01"></label>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="regen">Generate Dataset</button>
+          <button id="downloadJson">Download JSON</button>
+        </div>
+        <div id="datasetStats" class="meta"></div>
+      </div>
+
+      <div class="col">
+        <h3>Training</h3>
+        <label>LSTM units: <input id="lstmUnits" type="number" value="32" min="1"></label>
+        <label>Batch size: <input id="batchSize" type="number" value="64" min="1"></label>
+        <label>Epochs: <input id="epochs" type="number" value="38" min="1"></label>
+        <label>Learning rate: <input id="lr" type="number" value="0.001" step="0.0001"></label>
+        <label>Validation split: <input id="valSplit" type="number" value="0.1" step="0.01" min="0" max="0.5"></label>
+        <div class="buttons">
+          <button id="start">Start Training</button>
+          <button id="stop" disabled>Stop</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button id="saveModel">Save Model (IndexedDB)</button>
+          <button id="loadModel">Load Model (IndexedDB)</button>
+          <button id="exportModel">Export Model (Download)</button>
+          <button id="importModel">Import Model (File)</button>
+          <button id="clearModel">Clear Saved Model</button>
+          <input id="importFile" type="file" accept=".json,.bin" style="display:none">
+        </div>
+        <div id="modelStatus" class="meta" style="margin-top:8px;font-size:13px;color:#064e3b"></div>
+        <div class="meta" style="margin-top:8px;font-size:13px;">Model: Input [batch, n, 1] → LSTM (units) → Dense(1) → MSE loss, Adam</div>
+        <div class="meta" style="margin-top:6px;font-size:13px;">LSTM internals: forget gate, input gate, cell state update, output gate</div>
+      </div>
+
+      <div class="col">
+        <h3>Sample Viewer</h3>
+        <div class="viewer-controls">
+          <button id="prev">Prev</button>
+          <button id="next">Next</button>
+          <button id="rand">Random</button>
+          <label>Show k samples: <input id="showK" type="number" value="3" min="1" style="width:70px"></label>
+          <label>Start index: <input id="startIndex" type="number" value="0" min="0" style="width:70px"></label>
+          <label><input id="overlap" type="checkbox"> Overlap on one plot</label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;"><button id="renderSamples">Render</button></div>
+        <div id="sampleMeta" class="meta"></div>
+      </div>
+    </section>
+
+    <section class="visuals">
+      <div class="panel">
+        <h3>Sample</h3>
+        <canvas id="sampleChart" width="600" height="300"></canvas>
+      </div>
+
+      <div class="panel">
+        <h3>Loss & Predictions</h3>
+        <canvas id="lossChart" width="600" height="200"></canvas>
+        <canvas id="predChart" width="600" height="200"></canvas>
+      </div>
+    </section>
+
+    <section class="notes">
+      <p>All computation runs locally in your browser using TensorFlow.js.</p>
+    </section>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>
